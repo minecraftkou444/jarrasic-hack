@@ -1,6 +1,8 @@
 package dev.jurassic;
 
 import imgui.ImGui;
+import imgui.flag.ImGuiCol;
+import imgui.flag.ImGuiCond;
 import imgui.flag.ImGuiWindowFlags;
 import imgui.gl3.ImGuiImplGl3;
 import imgui.glfw.ImGuiImplGlfw;
@@ -18,6 +20,7 @@ public final class Gui {
             ImGui.createContext();
             ImGui.getIO().setIniFilename(null);
             ImGui.styleColorsDark();
+            Theme.apply();
             GLFW_IMPL.init(window, true);
             GL3.init("#version 150");
             ready = true;
@@ -26,27 +29,35 @@ public final class Gui {
         ImGui.newFrame();
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.currentScreen instanceof ClickGui) menu();
+        if (mc.currentScreen instanceof MainMenu && mc.getOverlay() == null) MainMenu.buttons();
         if (mc.player != null && !mc.options.hudHidden) hud(mc);
         ImGui.render();
         GL3.renderDrawData(ImGui.getDrawData());
     }
 
     private static void menu() {
-        ImGui.setNextWindowSize(420, 480, imgui.flag.ImGuiCond.FirstUseEver);
-        ImGui.begin("Jurassic Hack");
-        ImGui.inputText("Search", SEARCH);
-        if (ImGui.beginTabBar("tabs")) {
-            for (Category c : Category.values()) {
-                if (!ImGui.beginTabItem(c.name())) continue;
-                for (Module m : Modules.ALL) {
-                    if (m.category == c && m.name.toLowerCase().contains(SEARCH.get().toLowerCase())
-                            && ImGui.checkbox(m.name, m.on)) m.toggle();
-                }
-                ImGui.endTabItem();
-            }
-            ImGui.endTabBar();
-        }
+        ImGui.setNextWindowPos(16, 16, ImGuiCond.FirstUseEver);
+        ImGui.begin("Jurassic Hack", ImGuiWindowFlags.AlwaysAutoResize);
+        ImGui.setNextItemWidth(260);
+        ImGui.inputTextWithHint("##search", "Search modules", SEARCH);
         ImGui.end();
+
+        String query = SEARCH.get().toLowerCase();
+        for (Category c : Category.values()) {
+            ImGui.setNextWindowPos(16 + c.ordinal() * 162, 90, ImGuiCond.FirstUseEver);
+            ImGui.begin(c.name(), ImGuiWindowFlags.AlwaysAutoResize);
+            for (Module m : Modules.ALL) {
+                if (m.category != c || !m.name.toLowerCase().contains(query)) continue;
+                boolean on = m.on;
+                if (on) {
+                    ImGui.pushStyleColor(ImGuiCol.Button, 240, 162, 46, 255);
+                    ImGui.pushStyleColor(ImGuiCol.Text, 18, 38, 29, 255);
+                }
+                if (ImGui.button(m.name, 140, 24)) m.toggle();
+                if (on) ImGui.popStyleColor(2);
+            }
+            ImGui.end();
+        }
     }
 
     private static void hud(MinecraftClient mc) {
