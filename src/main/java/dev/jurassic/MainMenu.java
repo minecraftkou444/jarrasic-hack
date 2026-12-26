@@ -12,6 +12,9 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
 
 public class MainMenu extends Screen {
+    // setWindowFontScale is an instance method in imgui-java 1.86
+    private static final ImGui WINDOW = new ImGui();
+
     public MainMenu() { super(Text.literal("Jurassic Hack")); }
 
     @Override public void render(DrawContext c, int x, int y, float d) {
@@ -27,9 +30,9 @@ public class MainMenu extends Screen {
                 ImGuiCond.Always, 0.5f, 0.5f);
         ImGui.begin("main", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize
                 | ImGuiWindowFlags.NoBackground);
-        ImGui.setWindowFontScale(3);
+        WINDOW.setWindowFontScale(3);
         ImGui.textColored(240, 162, 46, 255, "Jurassic Hack");
-        ImGui.setWindowFontScale(1.4f);
+        WINDOW.setWindowFontScale(1.4f);
         if (button("Singleplayer")) mc.send(() -> mc.setScreen(new SelectWorldScreen(here)));
         if (button("Multiplayer")) mc.send(() -> mc.setScreen(new MultiplayerScreen(here)));
         if (button("Options")) mc.send(() -> mc.setScreen(new OptionsScreen(here, mc.options)));
