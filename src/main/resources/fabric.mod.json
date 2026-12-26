@@ -1,0 +1,2 @@
+{"schemaVersion":1,"id":"jurassichack","version":"0.1.0","name":"Jurassic Hack","environment":"client",
+ "mixins":["jurassichack.mixins.json"],"depends":{"minecraft":"1.21.1","fabricloader":">=0.16.0","java":">=21"}}
