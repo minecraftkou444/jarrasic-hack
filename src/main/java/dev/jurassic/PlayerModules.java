@@ -26,11 +26,11 @@ final class PlayerModules {
     static void register() {
         add(Player, "NoFall", () -> {
             if (mc.player.fallDistance > 2)
-                mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true));
+                mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true, mc.player.horizontalCollision));
         });
         add(Player, "AutoRespawn", () -> { if (mc.player.isDead()) mc.player.requestRespawn(); });
         add(Player, "AntiAFK", () -> { if (mc.player.age % 200 == 0) mc.player.swingHand(Hand.MAIN_HAND); });
-        add(Player, "Spin", () -> mc.player.setYaw(mc.player.getYaw() + 20));
+        add(Player, "Spin", () -> mc.player.setYaw(mc.player.getYaw() + Settings.spin[0]));
         hold(Player, "HoldAttack", () -> mc.options.attackKey);
         hold(Player, "HoldUse", () -> mc.options.useKey);
         effect(World, "FastBreak", StatusEffects.HASTE, 1);

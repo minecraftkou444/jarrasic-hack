@@ -25,7 +25,7 @@ final class HudModules {
 
     static void register() {
         add(HUD, "ArrayList", () -> {});
-        info("Watermark", () -> "Jurassic Hack");
+        info("Watermark", () -> Settings.title.get());
         info("Coords", () -> String.format("XYZ %.1f %.1f %.1f",
                 mc.player.getX(), mc.player.getY(), mc.player.getZ()));
         info("FPS", () -> "FPS " + mc.getCurrentFps());

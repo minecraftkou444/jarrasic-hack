@@ -1,11 +1,11 @@
-plugins { id 'fabric-loom' version '1.7-SNAPSHOT' }
-version = '0.2.0'
+plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
+version = '0.3.0'
 group = 'dev.jurassic'
 repositories { mavenCentral() }
 dependencies {
-    minecraft 'com.mojang:minecraft:1.21.1'
-    mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
-    modImplementation 'net.fabricmc:fabric-loader:0.16.5'
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings 'net.fabricmc:yarn:1.21.11+build.4:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.18.1'
     ['binding', 'lwjgl3', 'natives-windows', 'natives-linux', 'natives-macos'].each {
         def dep = "io.github.spair:imgui-java-$it:1.86.12"
         implementation(dep) { transitive = false }

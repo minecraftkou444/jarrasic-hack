@@ -31,13 +31,13 @@ final class MovementModules {
             mc.player.getAbilities().flying = mc.player.isSpectator();
             mc.player.sendAbilitiesUpdate();
         };
-        add(Movement, "FastFly", () -> mc.player.getAbilities().setFlySpeed(0.15f))
+        add(Movement, "FastFly", () -> mc.player.getAbilities().setFlySpeed(Settings.flySpeed[0]))
             .off = () -> mc.player.getAbilities().setFlySpeed(0.05f);
         add(Movement, "Sprint", () -> {
-            if (mc.player.input.movementForward > 0) mc.player.setSprinting(true);
+            if (mc.player.input.playerInput.forward()) mc.player.setSprinting(true);
         });
         add(Movement, "BunnyHop", () -> {
-            if (mc.player.isOnGround() && mc.player.input.movementForward > 0) mc.player.jump();
+            if (mc.player.isOnGround() && mc.player.input.playerInput.forward()) mc.player.jump();
         });
         add(Movement, "Spider", () -> { if (mc.player.horizontalCollision) rise(0.2); });
         add(Movement, "Jesus", () -> { if (mc.player.isTouchingWater() || mc.player.isInLava()) rise(0.1); });

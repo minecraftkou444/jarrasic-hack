@@ -9,6 +9,7 @@ final class Version {
             .getModContainer("jurassichack").orElseThrow().getMetadata().getVersion().getFriendlyString();
 
     static void draw(DrawContext c, TextRenderer font, int width, int height) {
-        c.drawTextWithShadow(font, TEXT, width - font.getWidth(TEXT) - 4, height - 12, 0xFFF0A22E);
+        if (Settings.on(Settings.version))
+            c.drawTextWithShadow(font, TEXT, width - font.getWidth(TEXT) - 4, height - 12, Settings.argb(Settings.accent));
     }
 }

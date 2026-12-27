@@ -22,7 +22,7 @@ import static dev.jurassic.Category.*;
 public final class Modules {
     public static final List<Module> ALL = new ArrayList<>();
     private static final MinecraftClient mc = MinecraftClient.getInstance();
-    private static boolean tabDown;
+    static boolean tabDown;
 
     static Module add(Category c, String n, Runnable tick) {
         Module m = new Module(c, n);
@@ -43,14 +43,15 @@ public final class Modules {
     static void aura(String n, Predicate<Entity> target) {
         add(Combat, n, () -> {
             if (mc.player.getAttackCooldownProgress(0) < 1) return;
+            LivingEntity best = null;
             for (Entity e : mc.world.getEntities()) {
-                if (e != mc.player && e instanceof LivingEntity l && l.isAlive()
-                        && target.test(e) && mc.player.distanceTo(e) <= 3f) {
-                    mc.interactionManager.attackEntity(mc.player, e);
-                    mc.player.swingHand(Hand.MAIN_HAND);
-                    return;
-                }
+                if (e != mc.player && e instanceof LivingEntity l && l.isAlive() && target.test(e)
+                        && mc.player.distanceTo(e) <= Settings.range[0] && mc.player.canSee(e)
+                        && (best == null || mc.player.distanceTo(e) < mc.player.distanceTo(best))) best = l;
             }
+            if (best == null) return;
+            mc.interactionManager.attackEntity(mc.player, best);
+            mc.player.swingHand(Hand.MAIN_HAND);
         });
     }
 
@@ -62,6 +63,7 @@ public final class Modules {
         PlayerModules.register();
         RenderModules.register();
         HudModules.register();
+        Config.load();
     }
 
     static void rise(double y) {
@@ -81,10 +83,15 @@ public final class Modules {
     }
 
     public static void tick() {
-        if (mc.currentScreen instanceof net.minecraft.client.gui.screen.TitleScreen && mc.getOverlay() == null)
+        for (Module m : ALL) {
+            boolean held = m.key != 0 && InputUtil.isKeyPressed(mc.getWindow(), m.key);
+            if (held && !m.keyDown && mc.currentScreen == null) m.toggle();
+            m.keyDown = held;
+        }
+        if (Settings.on(Settings.custom) && mc.currentScreen instanceof net.minecraft.client.gui.screen.TitleScreen && mc.getOverlay() == null)
             mc.setScreen(new MainMenu());
-        boolean down = InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_TAB);
-        if (down && !tabDown && mc.currentScreen == null) mc.setScreen(new ClickGui());
+        boolean down = InputUtil.isKeyPressed(mc.getWindow(), GLFW.GLFW_KEY_TAB);
+        if (down && !tabDown && mc.currentScreen == null) mc.setScreen(new ClickGui(null));
         tabDown = down;
         if (mc.player == null || mc.world == null || mc.interactionManager == null) return;
         for (Module m : ALL) if (m.on) m.tick.run();

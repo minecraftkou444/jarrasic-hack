@@ -6,6 +6,8 @@ public class Module {
     public final String name;
     public final Category category;
     public boolean on;
+    int key;
+    boolean keyDown;
     Runnable tick = () -> {}, off = () -> {};
     Supplier<String> info = () -> null;
 
